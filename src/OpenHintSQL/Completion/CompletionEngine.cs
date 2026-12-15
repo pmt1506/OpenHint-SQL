@@ -1533,7 +1533,9 @@ namespace OpenHintSQL.Completion
                 if (!MatchesPrefix(proc.FullName, prefix) && !MatchesPrefix(proc.Name, prefix))
                     continue;
 
-                string insertText = proc.Name + "()";
+                // Always schema-qualified, ignoring the omit-dbo setting: SQL Server rejects
+                // a one-part name for a scalar UDF ("not a recognized built-in function").
+                string insertText = proc.FullName + "()";
                 string description = proc.Parameters.Count > 0
                     ? $"{proc.ObjectType}: {proc.Signature}"
                     : $"{proc.ObjectType}: {proc.FullName}()";
@@ -2114,7 +2116,9 @@ namespace OpenHintSQL.Completion
             return new CompletionItemData
             {
                 Text = proc.FullName,
-                InsertText = proc.Name,
+                // Functions need their schema to be called (EXEC @r = dbo.fn_X ...);
+                // procedures resolve through the default schema, so stay one-part.
+                InsertText = proc.IsFunction ? proc.FullName : proc.Name,
                 Description = proc.Parameters.Count > 0
                     ? $"{label}: {proc.Signature}"
                     : $"{label}: {proc.FullName}",

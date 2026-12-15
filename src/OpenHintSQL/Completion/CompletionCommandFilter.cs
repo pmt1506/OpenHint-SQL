@@ -785,12 +785,18 @@ namespace OpenHintSQL.Completion
             }
         }
 
+        /// <summary>
+        /// Items whose insert text may be schema-qualified: accepting one replaces the
+        /// whole typed reference (e.g. "dbo.fn"), not just the word after the dot, so a
+        /// typed schema is not duplicated ("dbo.dbo.fn_X()").
+        /// </summary>
         private static bool IsObjectReferenceCompletion(CompletionItemData item)
         {
             return item != null &&
                 (item.Kind == CompletionItemKind.Table ||
                  item.Kind == CompletionItemKind.View ||
-                 item.Kind == CompletionItemKind.Database);
+                 item.Kind == CompletionItemKind.Database ||
+                 item.Kind == CompletionItemKind.Function);
         }
 
         private static bool IsObjectReferencePrefixChar(char c)
